@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>随机密码生成器 — 本地生成，不联网、不记录 | PixKit</title>
+<meta name="description" content="在线生成高强度随机密码，可调长度与字符集，实时估算熵值和暴力破解所需时间。全部由浏览器本地随机数生成，不上传、不记录、不写日志。">
+<meta name="keywords" content="密码生成器,随机密码,强密码生成,高强度密码,密码强度,password generator">
+<link rel="canonical" href="https://pixkit.1573834694.workers.dev/tools/password/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="随机密码生成器 — 本地生成，不联网、不记录 | PixKit">
+<meta property="og:description" content="可调长度与字符集，实时估算熵值和破解时间。全部在浏览器本地生成，不上传、不记录。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%234f46e5'/><path d='M10 22V10h5.5a3.5 3.5 0 010 7H12' stroke='white' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="stylesheet" href="/assets/css/style.css">
+<script type="module" src="/assets/js/i18n.js"></script>
+
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#4f46e5">
+<link rel="apple-touch-icon" href="/assets/icons/icon-180.png">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar__inner">
+    <a href="/" class="logo">
+      <span class="logo__mark">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor" stroke="none"/><path d="M21 15l-5-5L5 21"/></svg>
+      </span>
+      PixKit
+    </a>
+    <nav class="nav">
+      <a href="/tools/compress/">图片压缩</a>
+      <a href="/tools/idphoto/">证件照</a>
+      <a href="/">全部工具</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="tool-head">
+      <div class="tool-head__crumb"><a href="/">首页</a> / 随机密码生成器</div>
+      <h1>随机密码生成器</h1>
+      <p>用浏览器的加密级随机数生成密码，可调长度和字符集，并实时告诉你这个密码有多难猜。</p>
+    </div>
+
+    <div class="privacy-bar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+      <span>密码在本地生成，不上传、不记录、不写任何日志。关掉页面就什么也不剩。</span>
+    </div>
+
+    <div class="panel">
+      <div class="controls">
+
+        <div class="field">
+          <label for="len">长度 <span class="val" id="lenVal">20</span></label>
+          <input type="range" id="len" min="6" max="64" value="20" step="1">
+        </div>
+
+        <div class="field">
+          <label for="count">生成数量</label>
+          <select id="count">
+            <option value="1">1 个</option>
+            <option value="3" selected>3 个</option>
+            <option value="5">5 个</option>
+            <option value="10">10 个</option>
+          </select>
+        </div>
+
+        <div class="field field--wide">
+          <label>包含字符</label>
+          <div class="chk-row">
+            <label class="chk"><input type="checkbox" id="lower" checked> <span>小写 a-z</span></label>
+            <label class="chk"><input type="checkbox" id="upper" checked> <span>大写 A-Z</span></label>
+            <label class="chk"><input type="checkbox" id="digit" checked> <span>数字 0-9</span></label>
+            <label class="chk"><input type="checkbox" id="symbol" checked> <span>符号 !@#$</span></label>
+            <label class="chk"><input type="checkbox" id="noAmbiguous"> <span>排除易混字符 0O1lI|</span></label>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="pw-list" id="list"></div>
+
+    <div class="pw-foot">
+      <div class="pw-strength" id="strength">
+        <div class="pw-strength__bar"><i id="barFill"></i></div>
+        <div class="pw-strength__text" id="strengthText"></div>
+      </div>
+      <div class="pw-actions">
+        <button class="btn btn--ghost btn--sm" id="regenBtn" type="button">重新生成</button>
+        <button class="btn btn--primary btn--sm" id="copyAllBtn" type="button">全部复制</button>
+      </div>
+    </div>
+
+    <div class="prose" style="padding: 44px 0 56px;">
+      <h2>这里的随机数是真随机吗</h2>
+      <p>
+        用的是 <code>crypto.getRandomValues()</code>，也就是操作系统提供的密码学安全随机数（CSPRNG），和 <code>Math.random()</code> 完全不是一回事。
+        后者是伪随机，知道种子就能复现，任何涉及密码的场景都不该用它。
+      </p>
+      <p>
+        另外做了拒绝采样：如果直接把随机整数对字符集长度取模，靠前的字符出现概率会略高。
+        概率差异很小，但既然目标是密码，就不该有偏差。
+      </p>
+
+      <h2>熵值怎么算，破解时间怎么估</h2>
+      <p>
+        熵 = 长度 × log₂(字符集大小)。选齐四类字符（大小写 + 数字 + 符号，共 94 个）时，
+        每增加一个字符，熵增加约 6.55 比特。
+      </p>
+      <p>
+        破解时间按"离线暴力破解、每秒 100 亿次"估算，这是消费级显卡跑哈希的乐观量级。
+        注意这是<strong>平均</strong>所需时间 —— 运气好可能第一秒就撞上。
+      </p>
+      <div class="note">
+        <strong>但长度不是全部。</strong>一个 20 位但包含你生日、名字拼音的密码，
+        实际强度远低于随机 20 位。这里是随机生成，天然没有这个问题；自己起密码时别照抄这里的字符组合思路。
+      </div>
+
+      <h2>生成出来怎么用</h2>
+      <p>
+        不要记，交给密码管理器。人脑记不住十几个随机密码，硬记的结果一定是复用或简化 ——
+        那才是真正的风险来源。这里生成的密码复制到管理器里，之后浏览器自动填充即可。
+      </p>
+      <p>
+        <strong>唯一需要自己记的</strong>是密码管理器的主密码。那一个用一句长口令（四五个不相关的词拼起来）比随机字符更好记也更安全。
+      </p>
+
+      <h2>常见问题</h2>
+      <div class="faq">
+        <details>
+          <summary>生成过程会不会被记录</summary>
+          <div class="faq__body"><p>不会。页面没有任何上报接口，密码只存在于当前页面的内存里。想验证可以按 F12 打开网络面板，点「重新生成」——看不到任何请求发出。关掉标签页，内存里的内容也随之释放。</p></div>
+        </details>
+        <details>
+          <summary>为什么不在每类字符里强制各选一个</summary>
+          <div class="faq__body"><p>那会降低熵。强制"至少一个大写、一个数字"意味着结果空间变小，攻击者可以少试一部分组合。现代系统的密码策略也早就放弃了这类规则（NIST SP 800-63B 明确不建议），改为要求长度。</p></div>
+        </details>
+        <details>
+          <summary>密码多长才够</summary>
+          <div class="faq__body"><p>随机密码 16 位、四类字符齐备时熵约 104 比特，已经远超任何实际攻击能力。日常账号 16 位足够，重要账号（邮箱、银行、密码管理器主密码）建议 20 位以上。</p></div>
+        </details>
+        <details>
+          <summary>符号会不会导致某些网站不认</summary>
+          <div class="faq__body"><p>有些老旧系统的表单会过滤特殊字符，或者把 <code>&lt;</code>、<code>&amp;</code> 当成 HTML 处理。遇到注册失败就取消「符号」再生成一次，纯字母数字的 24 位密码强度同样充足。</p></div>
+        </details>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer__inner">
+    <div>
+      <div class="logo" style="margin-bottom:8px">
+        <span class="logo__mark">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor" stroke="none"/><path d="M21 15l-5-5L5 21"/></svg>
+        </span>
+        PixKit
+      </div>
+      <div>所有处理在你的浏览器本地完成。</div>
+    </div>
+    <div class="footer__links">
+      <a href="/">全部工具</a>
+      <a href="/tools/json/">JSON 格式化</a>
+      <a href="/tools/diff/">文本对比</a>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="/assets/js/password.js"></script>
+
+<script type="module" src="/assets/js/pwa.js"></script>
+</body>
+</html>
