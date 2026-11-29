@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>隐私政策 — 不上传、不存储、不追踪 | PixKit</title>
+<meta name="description" content="PixKit 隐私政策：所有图片和文本处理都在你的浏览器本地完成，没有上传接口；只做不使用 Cookie 的匿名访问统计；不建账号、不存储文件。">
+<meta name="keywords" content="隐私政策,privacy policy,本地处理,不上传">
+<link rel="canonical" href="https://pixkit.1573834694.workers.dev/privacy/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="隐私政策 — PixKit">
+<meta property="og:description" content="处理全在本地完成，没有上传接口；只做不使用 Cookie 的访问统计。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%234f46e5'/><path d='M10 22V10h5.5a3.5 3.5 0 010 7H12' stroke='white' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="stylesheet" href="/assets/css/style.css">
+<style>
+  /* 整页长文，行宽收窄到便于阅读的范围；表格跟正文同宽 */
+  .doc-body { max-width: 780px; }
+
+  .doc-meta {
+    margin-top: 10px;
+    font-size: 13px;
+    color: var(--ink-3);
+  }
+
+  .prose h2:first-of-type { margin-top: 12px; }
+
+  .prose table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0 18px;
+    font-size: 13.5px;
+  }
+
+  .prose th,
+  .prose td {
+    padding: 9px 12px;
+    border: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .prose th {
+    background: var(--bg-2);
+    font-weight: 600;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .prose td code { white-space: nowrap; }
+</style>
+<script type="module" src="/assets/js/i18n.js"></script>
+
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#4f46e5">
+<link rel="apple-touch-icon" href="/assets/icons/icon-180.png">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar__inner">
+    <a href="/" class="logo">
+      <span class="logo__mark">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor" stroke="none"/><path d="M21 15l-5-5L5 21"/></svg>
+      </span>
+      PixKit
+    </a>
+    <nav class="nav">
+      <a href="/tools/compress/">图片压缩</a>
+      <a href="/tools/idphoto/">证件照</a>
+      <a href="/">全部工具</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="tool-head">
+      <div class="tool-head__crumb"><a href="/">首页</a> / 隐私政策</div>
+      <h1>隐私政策</h1>
+      <p>这份说明写清楚三件事：我们能看到什么、看不到什么、以及你怎么自己验证。</p>
+      <div class="doc-meta">最后更新：2026 年 11 月 29 日</div>
+    </div>
+
+    <div class="prose doc-body" style="padding: 26px 0 56px;">
+
+      <div class="note">
+        <strong>不用相信这段话，你可以自己看。</strong>
+        打开浏览器开发者工具（F12）的 Network 面板，然后拖一张图片进任意工具 ——
+        你会发现没有任何图片数据被发出去。这不是我们"保证不看"，而是页面上根本没有能接收它的接口。
+      </div>
+
+      <h2>你处理的内容，我们收不到</h2>
+      <p>
+        PixKit 的所有工具 —— 图片压缩、证件照、格式转换、批量改尺寸、图片转 PDF、EXIF 清除、
+        JSON 格式化、时间戳换算、密码生成、文本对比、编解码 —— 都在你的浏览器里运行。
+      </p>
+      <p>
+        你选择的文件、粘贴的文本、生成的密码，从头到尾没有离开这台设备。
+        服务器只提供 HTML、CSS 和 JavaScript 这些静态文件，除此之外没有任何接收数据的接口。
+        换句话说：即使我们想知道你压了什么图，也拿不到。
+      </p>
+      <p>
+        这也是为什么装到桌面之后，断网也能继续用 —— 处理过程本来就不需要网络。
+      </p>
+
+      <h2>访问统计</h2>
+      <p>
+        本站使用 Cloudflare Web Analytics 统计访问量。它记录的是页面层面的信息，
+        不涉及你在工具里输入的任何内容。具体范围：
+      </p>
+      <table>
+        <tr><th>会记录</th><td>页面地址、来源站点、浏览器与操作系统的大类、国家/地区、访问时间与停留时长</td></tr>
+        <tr><th>不会记录</th><td>Cookie、设备指纹、跨站行为、完整 IP 地址、你在工具里输入或生成的内容</td></tr>
+        <tr><th>用途</th><td>知道哪些工具真的有人用，从而决定先修哪个、先做哪个。仅此而已</td></tr>
+      </table>
+      <p>
+        它不使用 Cookie，因此不需要你点"同意"才能继续浏览。
+        如果你仍然不想被统计，浏览器插件（例如各类拦截器）可以屏蔽它，不影响任何功能。
+      </p>
+
+      <h2>浏览器里的本地存储</h2>
+      <p>本站只在你的浏览器里存一个键：</p>
+      <table>
+        <tr><th><code>pixkit.lang</code></th><td>你选择的界面语言（中文或英文），存在 localStorage 里，用来避免下次进来又切回默认</td></tr>
+      </table>
+      <p>
+        没有账号系统，没有 Cookie，没有用户标识。清空浏览器数据就会全部删除，
+        我们这边没有任何副本可以删 —— 因为从来没有上传过。
+      </p>
+
+      <h2>第三方服务</h2>
+      <p>目前只有一个：</p>
+      <table>
+        <tr><th>Cloudflare</th><td>网站托管与内容分发，以及上面提到的访问统计。你的请求会经过它的网络</td></tr>
+      </table>
+      <p>
+        本站没有接入字体 CDN、广告联盟、客服插件、社交媒体按钮或其它任何第三方脚本。
+        页面用到的字体是系统自带的，图标是内嵌的 SVG —— 所以打开页面时不会有额外的跨域请求。
+      </p>
+
+      <h2>广告</h2>
+      <p>
+        现在页面上没有任何广告。这个站靠工具本身存在，不靠卖你的注意力。
+      </p>
+      <p>
+        如果将来接入广告（例如 Google AdSense），广告服务方可能会使用 Cookie 来展示个性化广告。
+        按照规则，我们会在接入之前更新这一页、写明具体服务方，并提供关闭个性化广告的方式。
+        在那之前，本页描述的"没有广告脚本"就是当前事实。
+      </p>
+
+      <h2>儿童隐私</h2>
+      <p>
+        本站不收集任何个人信息，也不要求注册，因此不存在针对儿童的额外数据收集。
+        工具本身面向一般用户，没有针对儿童设计的内容。
+      </p>
+
+      <h2>你的权利</h2>
+      <p>
+        通常的隐私政策在这里会写"你可以要求导出或删除你的数据"。
+        本站的情况简单得多：没有账号、没有服务端存储，所以没有这样的流程需要走。
+        你要清理的只有浏览器 localStorage 里的那一项语言偏好，清空浏览器数据即可。
+      </p>
+
+      <h2>政策变更</h2>
+      <p>
+        本页内容如果有实质变化（例如接入广告、增加统计方式），会同时更新顶部的"最后更新"日期。
+        建议在关注这类变化时以该日期为准。
+      </p>
+
+      <h2>联系方式</h2>
+      <p>
+        对这份说明有疑问，或者发现哪里写得与实际情况不符，可以在项目仓库提 issue：
+        <a href="https://github.com/shuzi323/pixkit/issues" rel="noopener">github.com/shuzi323/pixkit/issues</a>。
+      </p>
+
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer__inner">
+    <div>
+      <div class="logo" style="margin-bottom:8px">
+        <span class="logo__mark">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor" stroke="none"/><path d="M21 15l-5-5L5 21"/></svg>
+        </span>
+        PixKit
+      </div>
+      <div>所有处理在你的浏览器本地完成。</div>
+    </div>
+    <div class="footer__links">
+      <a href="/">全部工具</a>
+      <a href="/tools/compress/">图片压缩</a>
+      <a href="/tools/pdf/">图片转 PDF</a>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="/assets/js/pwa.js"></script>
+<script type="module" src="/assets/js/analytics.js"></script>
+</body>
+</html>

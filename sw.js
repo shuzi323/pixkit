@@ -27,6 +27,7 @@ const SHELL = [
   '/assets/js/i18n.text.js',
   '/assets/js/i18n.presets.js',
   '/assets/js/i18n.dev.js',
+  '/assets/js/i18n.pages.js',
 ];
 
 /* 页面导航最多等这么久，超过就用缓存 —— 弱网下不至于白屏 */

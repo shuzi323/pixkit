@@ -9,6 +9,7 @@ import { TOOLS } from './i18n.tools.js';
 import { TEXT } from './i18n.text.js';
 import { PRESETS_EN } from './i18n.presets.js';
 import { DEV } from './i18n.dev.js';
+import { PAGES } from './i18n.pages.js';
 
 const UI = {
   /* ---------- 站点通用 ---------- */
@@ -309,4 +310,4 @@ export const RULES = [
   [/^Base64 后 (.+)$/, (m) => `${m[1]} as Base64`],
 ];
 
-export const EN = Object.assign({}, UI, TOOLS, TEXT, PRESETS_EN, DEV);
+export const EN = Object.assign({}, UI, TOOLS, TEXT, PRESETS_EN, DEV, PAGES);

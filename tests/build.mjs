@@ -46,6 +46,20 @@ for (const f of ['index.html', '404.html', 'robots.txt', 'sitemap.xml', '_header
   ok(existsSync(join(DIST, f)), `${f} 存在`);
 }
 
+/* ---------- 2.1 隐私页与统计入口 ---------- */
+console.log('\n[隐私与统计]');
+ok(existsSync(join(DIST, 'privacy', 'index.html')), 'privacy/index.html 已进入部署目录');
+const privacy = existsSync(join(DIST, 'privacy', 'index.html'))
+  ? readFileSync(join(DIST, 'privacy', 'index.html'), 'utf8')
+  : '';
+ok(/Cloudflare Web Analytics/.test(privacy), '隐私页写明了统计服务');
+ok(/localStorage|Cookie/.test(privacy), '隐私页写明了本地存储与 Cookie 情况');
+ok(/github\.com\/shuzi323\/pixkit/.test(privacy), '隐私页有可用的联系方式');
+const analytics = existsSync(join(DIST, 'assets', 'js', 'analytics.js'))
+  ? readFileSync(join(DIST, 'assets', 'js', 'analytics.js'), 'utf8')
+  : '';
+ok(/const TOKEN = ''/.test(analytics), '统计 token 留空时不会加载任何脚本（上线前填 token）');
+
 /* ---------- 3. 遍历页面 ---------- */
 function list(dir) {
   const out = [];

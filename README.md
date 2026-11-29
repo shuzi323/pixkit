@@ -19,6 +19,7 @@
 | JSON 格式化与排序 | `/tools/json/` | 美化、压缩、键名递归排序，报错定位到行列并给出修改建议 |
 | 随机密码生成器 | `/tools/password/` | crypto 随机数，实时算熵值与破解时间，不上传不记录 |
 | 文本对比 | `/tools/diff/` | 行级 LCS，逐行标记增删，改动精确到字符 |
+| 文本 Base64 / URL 编解码 | `/tools/encode/` | Base64、URL 编码、HTML 实体三合一，UTF-8 严格校验，解码失败说清原因 |
 
 另有 6 个**场景页**（`/tools/compress/200kb/`、`/tools/idphoto/one-inch/` 等），同一个引擎、不同默认参数，接更具体的搜索意图。构建时生成，详见 [长尾预设页](#长尾预设页)。
 
@@ -42,6 +43,7 @@
 /
 ├── index.html                    首页（带工具搜索与分类筛选）
 ├── 404.html                      错误页（需在 nginx 里配置）
+├── privacy/index.html            隐私政策（AdSense 审核要求，含统计与存储说明）
 ├── manifest.webmanifest          PWA 清单
 ├── sw.js                         Service Worker（离线缓存策略）
 ├── robots.txt
@@ -57,6 +59,8 @@
 │       ├── i18n.text.js          英文词典（三个文本工具页）
 │       ├── i18n.presets.js       英文词典（长尾预设页）
 │       ├── i18n.dev.js           英文词典（密码生成器 / 文本对比）
+│       ├── i18n.pages.js         英文词典（文本编解码 / 隐私政策）
+│       ├── analytics.js          Cloudflare Web Analytics（token 留空则不加载）
 │       ├── pwa.js                Service Worker 注册 + 安装引导
 │       ├── home.js               首页搜索与分类筛选
 │       ├── compare.js            压缩前后对比（可拖动分割线）
@@ -67,6 +71,7 @@
 │       ├── picker.js             取色器
 │       ├── exif.js               EXIF 解析与无损清除
 │       ├── b64img.js             Base64 转图片（魔数嗅探）
+│       ├── encode.js             文本编解码（UTF-8 / URL / 实体）
 │       ├── password.js           密码生成（拒绝采样 + 熵估算）
 │       ├── diff.js               文本对比（行级 + 字符级 LCS）
 │       ├── timestamp.js          时间戳换算
@@ -77,6 +82,7 @@
     ├── convert/index.html
     ├── resize/index.html
     ├── pdf/index.html
+    ├── encode/index.html
     ├── password/index.html
     ├── diff/index.html
     ├── base64/index.html
@@ -92,11 +98,12 @@ scripts/
 └── presets.mjs                    长尾预设页的定义与派生（改这里，不要改 dist）
 
 tests/
-├── build.mjs                      纯 Node：部署产物检查（30 项，秒级）
+├── build.mjs                      纯 Node：部署产物检查（35 项，秒级）
 ├── e2e-drop.mjs                   拖拽 / 粘贴的统一行为（自己起服务器）
 ├── e2e-pdf.mjs                    图片转 PDF（含 xref 偏移量与 JPEG 完整性校验）
 ├── e2e-presets.mjs                预设页：参数是否真套用、SEO 要素、英文漏译
 ├── e2e-devtext.mjs                密码生成器 / 文本对比（含 Math.random 未被调用）
+├── e2e-encode.mjs                 文本编解码（逐条比对编码结果 + 隐私页要素）
 └── e2e-*.mjs                      各功能的端到端测试
 ```
 
@@ -244,6 +251,40 @@ npm run icons
 ```
 
 改了品牌色或 logo 就重跑一次。`192` / `512` 是普通图标，`512-maskable` 的图形缩在中心安全区内（Android 会按圆形、方圆形等各种形状裁切），`180` 给 iOS 用，必须是满幅不透明。
+
+## 隐私政策与访问统计
+
+`/privacy/` 不是装饰页。AdSense 审核明确要求站点有隐私政策，没有这一页申请会被卡在最基础的一关。
+
+写这份文档时有一件事要守住：**它必须和站点的实际行为一致**。所以里面每一条都对应代码里的一个事实，而不是通用模板：
+
+| 文档里的说法 | 代码里对应的事实 |
+|---|---|
+| 没有能接收数据的接口 | 全站没有一个 `POST` 目标，`assets/js/` 里没有 `fetch` 上传逻辑 |
+| 只存一个键 `pixkit.lang` | `i18n.js` 是唯一写 localStorage 的地方 |
+| 没有字体 CDN、没有第三方脚本 | 图标是内联 SVG，字体用系统自带 |
+| 统计不使用 Cookie | `assets/js/analytics.js` 加载的是 Cloudflare 的 beacon，它不写 Cookie |
+
+**以后加任何第三方脚本（广告、客服、A/B 测试），必须先改这一页再上线。** 页面写了"没有广告"，代码里却挂了 AdSense，那比没有隐私政策更糟。
+
+### 统计为什么选 Cloudflare Web Analytics
+
+- **不用 Cookie**，因此不需要同意弹窗（欧盟那种"接受 Cookie"横幅会影响体验）
+- 不做跨设备追踪、不记录完整 IP
+- 免费额度对工具站来说够用，且和现有的 Workers 托管同一个后台
+- 它看不到用户在工具里输入的任何内容 —— 那些内容根本没离开浏览器
+
+不用 Google Analytics 的原因很简单：GA 是 Cookie + 用户标识体系，会直接和"你的东西不上传"这个卖点打架，还得配 Cookie 横幅。
+
+### token 只有一处
+
+`assets/js/analytics.js` 顶部：
+
+```js
+const TOKEN = '';   // 留空 = 一个请求都不发
+```
+
+留空时脚本不注入 beacon，所以本地预览、离线测试、CI 里都不会产生多余的网络活动（`tests/e2e-encode.mjs` 有一条断言专门验证这一点）。要开启统计，去 Dashboard → Web Analytics → 添加站点，把 token 填这一行即可 —— 所有页面的标签都由它注入（现在是 17 个），不用逐页改。
 
 ## 本地预览
 
@@ -428,7 +469,7 @@ Vercel、Netlify 也都能拖 `dist` 上去，配置方式类似。国内访问�
 
 ## ⚠️ 上线前必做
 
-1. **确认域名**：站内 `canonical`、`og:url`、`robots.txt`、`sitemap.xml` 现在统一指向 `https://pixkit.1573834694.workers.dev`（13 个文件、23 处）。以后换域名时全局搜一遍：
+1. **确认域名**：站内 `canonical`、`og:url`、`robots.txt`、`sitemap.xml` 现在统一指向 `https://pixkit.1573834694.workers.dev`（18 个文件、33 处）。以后换域名时全局搜一遍：
 
    ```bash
    grep -rl "pixkit.1573834694.workers.dev" . --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=tests
@@ -444,9 +485,11 @@ Vercel、Netlify 也都能拖 `dist` 上去，配置方式类似。国内访问�
 
 4. **HTTPS**：浏览器要求，且 AdSense 也要求。Cloudflare 会自动签发；自建服务器用 certbot。
 
-5. **提交 sitemap**：在百度搜索资源平台、Google Search Console 里提交 `sitemap.xml`，然后手动提交几个核心页面的 URL 加速收录。
+5. **填上统计 token**（可选，但强烈建议）：`assets/js/analytics.js` 里的 `TOKEN` 现在是空字符串，留空时**一个请求都不发**。要开启统计，去 Dashboard → **Web Analytics** → 添加站点 → 复制 token 填进去。只有这一处需要改，所有页面的标签都由它注入。
 
-6. **验证 SW 不被缓存**（PWA 最容易出问题的点）：
+6. **提交 sitemap**：在百度搜索资源平台、Google Search Console 里提交 `sitemap.xml`，然后手动提交几个核心页面的 URL 加速收录。
+
+7. **验证 SW 不被缓存**（PWA 最容易出问题的点）：
 
    ```bash
    curl -I https://pixkit.1573834694.workers.dev/sw.js | grep -i cache-control
@@ -508,12 +551,11 @@ Vercel、Netlify 也都能拖 `dist` 上去，配置方式类似。国内访问�
 
 按性价比排序：
 
-1. **隐私政策页**（半小时）：AdSense 审核的硬要求，现在站里没有。顺带写一页 `/about/`。
-2. **仍然属于「不该上传」这一类的小工具**：UUID / 假数据生成（和密码共用同一套页面骨架）、文件哈希校验（拖文件算 SHA-256）。每个不到 1 小时。
-3. **图片侧的真空白**：裁剪旋转（站里完全没有）、批量清除 EXIF（现在是单张）、图片打码。这三个凑成「隐私链」。
-4. **把工具串成链路**：压缩完 → 提示「转成 PDF」；PDF 生成完 → 提示「要打码吗」。现在用户得回首页重新找，等于每次重新获客。
-5. **英文独立路径**：现在英文是运行时切换，爬虫拿不到。要做英文 SEO 得静态输出 `/en/` 目录，AdSense 单价高 5–10 倍。
-6. **使用教程内容**：10–20 篇「怎么把照片压到 200KB 以内」这类文章，既养 AdSense 审核，又吃长尾搜索。
+1. **仍然属于「不该上传」这一类的小工具**：UUID / 假数据生成（和密码共用同一套页面骨架）、文件哈希校验（拖文件算 SHA-256）。每个不到 1 小时。
+2. **图片侧的真空白**：裁剪旋转（站里完全没有）、批量清除 EXIF（现在是单张）、图片打码。这三个凑成「隐私链」。
+3. **把工具串成链路**：压缩完 → 提示「转成 PDF」；PDF 生成完 → 提示「要打码吗」。现在用户得回首页重新找，等于每次重新获客。
+4. **英文独立路径**：现在英文是运行时切换，爬虫拿不到。要做英文 SEO 得静态输出 `/en/` 目录，AdSense 单价高 5–10 倍。
+5. **使用教程内容**：10–20 篇「怎么把照片压到 200KB 以内」这类文章，既养 AdSense 审核，又吃长尾搜索。
 
 > **关于定位**：站里已经有密码生成器和文本对比，站名 PixKit 与「图片工具」的对应关系开始变松。要么把副标题改成承诺式的表述（"在浏览器里跑完，什么都不上传"），要么把非图片工具收进独立入口。别让首页同时讲两个故事。
 
@@ -521,7 +563,7 @@ Vercel、Netlify 也都能拖 `dist` 上去，配置方式类似。国内访问�
 
 ```bash
 npm install                    # 只装 puppeteer-core，用于端到端测试
-npm test                       # 跑全部测试（284 项）
+npm test                       # 跑全部测试（334 项）
 npm run test:build             # 只测部署产物：白名单 / 资源指纹 / 结构化数据（纯 Node，秒级）
 npm run test:compress          # 只测压缩
 npm run test:idphoto           # 只测证件照
@@ -529,6 +571,7 @@ npm run test:i18n              # 只测中英切换，含全站漏译扫描
 npm run test:text              # 只测 JSON / 时间戳 / Base64 解码
 npm run test:pwa               # 只测离线能力（自己起服务器，测完关掉）
 npm run test:devtext           # 只测密码生成器与文本对比
+npm run test:encode            # 只测文本编解码（逐条比对编码结果）
 npm run test:presets           # 重建并只测预设页（自己起服务器服务 dist）
 npm run test:pdf               # 只测图片转 PDF（含手写 PDF 结构校验）
 npm run test:drop              # 只测拖拽与粘贴（自己起服务器）

@@ -1,7 +1,7 @@
 /**
  * 生成干净的部署目录 dist/ 并做三件构建期的事：
  *
- * 1. 白名单拷贝：只放行 index.html / 404.html / robots.txt / sitemap.xml /
+ * 1. 白名单拷贝：只放行 index.html / 404.html / privacy / robots.txt / sitemap.xml /
  *    _headers / manifest.webmanifest / sw.js / assets / tools。
  *    Cloudflare 的构建机上没有 dist，所以这一步必须由构建命令现场跑。
  *
@@ -31,6 +31,7 @@ const DIST = join(ROOT, 'dist');
 const INCLUDE = [
   'index.html',
   '404.html',
+  'privacy',
   'robots.txt',
   'sitemap.xml',
   '_headers',
