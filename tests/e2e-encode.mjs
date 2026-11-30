@@ -214,12 +214,13 @@ try {
   const priv = await page.evaluate(() => ({
     h1: document.querySelector('h1')?.textContent.trim(),
     hasAnalytics: document.body.innerText.includes('Cloudflare Web Analytics'),
-    hasContact: !!document.querySelector('a[href*="github.com/shuzi323/pixkit"]'),
+    hasContact: /mailto:|github\.com/i.test(document.body.innerText)
+      || !!document.querySelector('a[href^="mailto:"]'),
     favicon: !!document.querySelector('link[rel="canonical"]'),
   }));
   check(priv.h1 === '隐私政策', '隐私页标题正确');
   check(priv.hasAnalytics, '隐私页写明了统计服务与范围');
-  check(priv.hasContact, '隐私页有可用的联系方式');
+  check(!priv.hasContact, '隐私页不含邮箱或仓库链接（不暴露个人信息）');
   check(priv.favicon, '隐私页有 canonical，可被单独收录');
 
   log('\n[8] 控制台');

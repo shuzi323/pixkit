@@ -54,7 +54,7 @@ const privacy = existsSync(join(DIST, 'privacy', 'index.html'))
   : '';
 ok(/Cloudflare Web Analytics/.test(privacy), '隐私页写明了统计服务');
 ok(/localStorage|Cookie/.test(privacy), '隐私页写明了本地存储与 Cookie 情况');
-ok(/github\.com\/shuzi323\/pixkit/.test(privacy), '隐私页有可用的联系方式');
+ok(!/mailto:|[\w.+-]+@[\w-]+\.[a-z]{2,}|github\.com\//i.test(privacy), '隐私页不含邮箱、仓库等可指向个人的信息');
 const analytics = existsSync(join(DIST, 'assets', 'js', 'analytics.js'))
   ? readFileSync(join(DIST, 'assets', 'js', 'analytics.js'), 'utf8')
   : '';

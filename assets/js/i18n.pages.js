@@ -215,7 +215,9 @@ export const PAGES = {
   "本页内容如果有实质变化（例如接入广告、增加统计方式），会同时更新顶部的\"最后更新\"日期。 建议在关注这类变化时以该日期为准。":
     "If anything material changes here (ads being added, a new kind of analytics), the \"last updated\" date at the top changes with it. Treat that date as the reference point.",
 
-  "联系方式": "Contact",
-  "对这份说明有疑问，或者发现哪里写得与实际情况不符，可以在项目仓库提 issue：":
-    "If something here is unclear, or doesn't match how the site actually behaves, open an issue in the project repository:",
+  "关于这一页": "About this page",
+  "这份说明没有留下邮箱或其它联系方式，因为它不需要：本站没有账号、没有服务端存储， 也没有任何可以关联到具体某个人的数据。需要联系的情形在这里不存在。":
+    "This page leaves no email address or other contact details because it doesn't need any: no accounts, no server-side storage, and nothing that could be tied to a specific person. The situations that would require contact don't exist here.",
+  "如果你在核对时发现某一句话与页面的实际行为不符，那说明代码或这份文档有一边写错了 —— 这种情况下以你在开发者工具里看到的实际请求为准。":
+    "If, while checking, you find a sentence here that doesn't match what the page actually does, then either the code or this document is wrong — and in that case, trust the requests you see in developer tools.",
 };
