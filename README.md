@@ -20,6 +20,7 @@
 | 随机密码生成器 | `/tools/password/` | crypto 随机数，实时算熵值与破解时间，不上传不记录 |
 | 文本对比 | `/tools/diff/` | 行级 LCS，逐行标记增删，改动精确到字符 |
 | 文本 Base64 / URL 编解码 | `/tools/encode/` | Base64、URL 编码、HTML 实体三合一，UTF-8 严格校验，解码失败说清原因 |
+| 文件与文本哈希 | `/tools/hash/` | MD5 / SHA-1 / SHA-256 / SHA-512，大文件边读边算；可粘贴校验值自动比对 |
 
 另有 6 个**场景页**（`/tools/compress/200kb/`、`/tools/idphoto/one-inch/` 等），同一个引擎、不同默认参数，接更具体的搜索意图。构建时生成，详见 [长尾预设页](#长尾预设页)。
 
@@ -28,6 +29,7 @@
 - **零构建**：纯 HTML + 原生 ES Module，没有 webpack/vite，改完刷新就生效
 - **零运行时依赖**：不用 React、不用任何 npm 包，全部手写
 - **手写 ZIP 打包**：`assets/js/common.js` 里 100 行实现的 store 模式 ZIP，不引入 JSZip
+- **手写哈希**：MD5 / SHA-1 / SHA-256 增量实现，几 GB 的文件内存也只占几十 KB（WebCrypto 没有 MD5，也不支持流式）
 - **手写 PDF 生成**：`assets/js/pdf.js` 直接拼 PDF 对象表和 xref，JPEG 用 `/DCTDecode` 原样内嵌，不引入 jsPDF（省 350KB）
 - **架构即隐私**：服务器上没有接收图片的接口，用户想验证也验证不出东西来
 - **中英双语**：中文是唯一源码，英文运行时替换，切换不刷新、选择会记住；英文词典按需加载，中文访客不为它付 66KB
@@ -72,6 +74,8 @@
 │       ├── exif.js               EXIF 解析与无损清除
 │       ├── b64img.js             Base64 转图片（魔数嗅探）
 │       ├── encode.js             文本编解码（UTF-8 / URL / 实体）
+│       ├── hashlib.js            MD5 / SHA-1 / SHA-256 增量实现（流式，无依赖）
+│       ├── hash.js               哈希页（文本 + 文件分块 + 校验值比对）
 │       ├── password.js           密码生成（拒绝采样 + 熵估算）
 │       ├── diff.js               文本对比（行级 + 字符级 LCS）
 │       ├── timestamp.js          时间戳换算
@@ -83,6 +87,7 @@
     ├── resize/index.html
     ├── pdf/index.html
     ├── encode/index.html
+    ├── hash/index.html
     ├── password/index.html
     ├── diff/index.html
     ├── base64/index.html
@@ -104,6 +109,7 @@ tests/
 ├── e2e-presets.mjs                预设页：参数是否真套用、SEO 要素、英文漏译
 ├── e2e-devtext.mjs                密码生成器 / 文本对比（含 Math.random 未被调用）
 ├── e2e-encode.mjs                 文本编解码（逐条比对编码结果 + 隐私页要素）
+├── e2e-hash.mjs                   哈希（公开向量 + 与 Node createHash 对账，含流式分块）
 └── e2e-*.mjs                      各功能的端到端测试
 ```
 
@@ -299,6 +305,21 @@ const TOKEN = '';   // 留空 = 一个请求都不发
 ```
 
 留空时脚本不注入 beacon，所以本地预览、离线测试、CI 里都不会产生多余的网络活动（`tests/e2e-encode.mjs` 有一条断言专门验证这一点）。要开启统计，去 Dashboard → Web Analytics → 添加站点，把 token 填这一行即可 —— 所有页面的标签都由它注入（现在是 17 个），不用逐页改。
+
+## 文件哈希为什么是自己写的
+
+`/tools/hash/` 没有用 `crypto.subtle`，原因有两条，都绕不过去：
+
+1. **WebCrypto 没有 MD5**。而中文语境下最常被要的就是 MD5（老接口签名、网盘校验值）。
+2. **WebCrypto 只有一次性接口**，没有 `update()`。要算 2GB 镜像的 SHA-256，得先 `file.arrayBuffer()` 把它整个读进内存 —— 手机上直接崩。
+
+所以 `assets/js/hashlib.js` 里 MD5 / SHA-1 / SHA-256 都是手写的**增量**实现：页面每次 `file.slice()` 读 1MB 喂进去，然后丢掉这块数据，内存占用恒定为几十 KB。实测吞吐（Node 上）：MD5 约 144MB/s、SHA-1 114MB/s、SHA-256 83MB/s。
+
+SHA-512 反过来交回浏览器原生实现（更快），代价是只能处理已经在内存里的内容，所以它只出现在「文本」那一栏。
+
+**正确性怎么保证**：这三个算法自己写，错一个字节不会有任何报错，只会得到一串看起来完全正常的哈希。所以 `tests/e2e-hash.mjs` 全部断言具体值 —— RFC 1321 / FIPS 180 的公开向量、与浏览器 `crypto.subtle` 对账、与 Node `createHash` 对账（含 2.5MB 跨分块的文件），三层互相印证。
+
+一个值得记住的坑：`DataView.setUint32(offset, value, littleEndian)` 的第三个参数是「是否小端」，和常识里的 `bigEndian` 正好相反。传错一次，结果就是整串哈希字节倒序 —— 而且看起来仍然"像"一个哈希值，非常难发现。同理，64 位长度字段在大端下是 `[高32][低32]`，小端下必须写成 `[低32][高32]`。
 
 ## 本地预览
 
@@ -577,7 +598,7 @@ Vercel、Netlify 也都能拖 `dist` 上去，配置方式类似。国内访问�
 
 ```bash
 npm install                    # 只装 puppeteer-core，用于端到端测试
-npm test                       # 跑全部测试（357 项）
+npm test                       # 跑全部测试（383 项）
 npm run test:build             # 只测部署产物：白名单 / 资源指纹 / 结构化数据（纯 Node，秒级）
 npm run test:compress          # 只测压缩
 npm run test:idphoto           # 只测证件照
@@ -586,6 +607,7 @@ npm run test:i18n-lazy         # 只测词典按需加载（中文模式不该�
 npm run test:text              # 只测 JSON / 时间戳 / Base64 解码
 npm run test:pwa               # 只测离线能力（自己起服务器，测完关掉）
 npm run test:devtext           # 只测密码生成器与文本对比
+npm run test:hash              # 只测哈希（含 2.5MB 文件跨分块、校验值比对）
 npm run test:encode            # 只测文本编解码（逐条比对编码结果）
 npm run test:presets           # 重建并只测预设页（自己起服务器服务 dist）
 npm run test:pdf               # 只测图片转 PDF（含手写 PDF 结构校验）

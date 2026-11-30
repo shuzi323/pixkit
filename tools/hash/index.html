@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文件与文本哈希 — MD5 / SHA-1 / SHA-256 在线计算 | PixKit</title>
+<meta name="description" content="在线计算 MD5、SHA-1、SHA-256、SHA-512 哈希值。支持拖入任意大小的文件（边读边算，不占内存）、多文件批量、粘贴官方校验值自动比对。文件和文本都在浏览器本地处理，不上传。">
+<meta name="keywords" content="md5在线,md5加密,sha256在线,sha1,sha512,文件哈希,校验值,md5校验,checksum,hash">
+<link rel="canonical" href="https://pixkit.1573834694.workers.dev/tools/hash/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="文件与文本哈希 — MD5 / SHA-1 / SHA-256">
+<meta property="og:description" content="边读边算，几 GB 的文件也能算；支持粘贴校验值自动比对，全程不联网。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%234f46e5'/><path d='M10 22V10h5.5a3.5 3.5 0 010 7H12' stroke='white' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="stylesheet" href="/assets/css/style.css">
+<style>
+  .hash-card {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+    overflow: hidden;
+  }
+
+  .hash-card__bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: var(--bg-2);
+    border-bottom: 1px solid var(--line);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+
+  .hash-card__bar .spacer { margin-left: auto; }
+
+  .hash-row {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--line);
+    transition: background .2s;
+  }
+
+  .hash-row:last-child { border-bottom: none; }
+
+  .hash-row__alg {
+    flex: 0 0 62px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink-3);
+    letter-spacing: .02em;
+  }
+
+  .hash-row__val {
+    flex: 1;
+    min-width: 0;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.6;
+    word-break: break-all;
+    user-select: all;
+    color: var(--ink);
+  }
+
+  .hash-row.is-busy .hash-row__val { color: var(--ink-3); }
+
+  .hash-row.is-hit { background: #ecfdf5; }
+  .hash-row.is-hit .hash-row__alg { color: #15803d; }
+  .hash-row.is-hit .hash-row__val { font-weight: 700; color: #14532d; }
+
+  .file-hash {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+
+  .file-hash__head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: var(--bg-2);
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+  }
+
+  .file-hash__name {
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .file-hash__size {
+    flex: 0 0 auto;
+    color: var(--ink-3);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .file-hash__head .spacer { margin-left: auto; }
+
+  .verify { margin-top: 4px; }
+
+  .verify__field {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .verify__field input {
+    flex: 1;
+    min-width: 240px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+
+  .verify__field input:focus {
+    border-color: #a5b4fc;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, .1);
+  }
+
+  .verify__rule { font-size: 12.5px; color: var(--ink-3); }
+
+  .verify__out {
+    margin-top: 12px;
+    padding: 11px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .verify__out.is-ok { background: #ecfdf5; color: #14532d; border: 1px solid #a7f3d0; }
+  .verify__out.is-bad { background: #fff1f2; color: #881337; border: 1px solid #fecdd3; }
+  .verify__out.is-hint { background: var(--bg-2); color: var(--ink-2); border: 1px solid var(--line); }
+
+  .verify__out code {
+    font-family: var(--mono);
+    font-size: 12px;
+    word-break: break-all;
+  }
+
+  @media (max-width: 640px) {
+    .hash-row { gap: 8px; padding: 10px 12px; }
+    .hash-row__alg { flex-basis: 54px; font-size: 11px; }
+    .hash-row__val { font-size: 11.5px; }
+    .file-hash__head { gap: 8px; padding: 9px 12px; }
+  }
+</style>
+<script type="module" src="/assets/js/i18n.js"></script>
+
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#4f46e5">
+<link rel="apple-touch-icon" href="/assets/icons/icon-180.png">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar__inner">
+    <a href="/" class="logo">
+      <span class="logo__mark">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor" stroke="none"/><path d="M21 15l-5-5L5 21"/></svg>
+      </span>
+      PixKit
+    </a>
+    <nav class="nav">
+      <a href="/tools/compress/">图片压缩</a>
+      <a href="/tools/idphoto/">证件照</a>
+      <a href="/">全部工具</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="tool-head">
+      <div class="tool-head__crumb"><a href="/">首页</a> / 文件与文本哈希</div>
+      <h1>文件与文本哈希</h1>
+      <p>计算 MD5、SHA-1、SHA-256、SHA-512。文件是边读边算的，几 GB 的镜像也不会把内存吃满；粘上官方给的校验值可以直接比对。</p>
+    </div>
+
+    <div class="privacy-bar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+      <span>本地处理：文件一个字节都不会发出去。哈希只读取内容，不改动原文件。</span>
+    </div>
+
+    <div class="panel" style="padding: 14px 18px;">
+      <div class="fmt-tabs" style="margin-bottom:0" id="modeTabs">
+        <button class="fmt-tab is-active" data-mode="text" type="button">文本</button>
+        <button class="fmt-tab" data-mode="file" type="button">文件</button>
+      </div>
+    </div>
+
+    <!-- ---------------- 文本 ---------------- -->
+    <section id="textPane">
+      <div class="txt-grid">
+        <div>
+          <div class="editor">
+            <div class="editor__bar">
+              <span>原文</span>
+              <span class="spacer"></span>
+              <button class="mini-btn" id="sampleBtn" type="button">示例</button>
+              <button class="mini-btn" id="pasteBtn" type="button">粘贴</button>
+              <button class="mini-btn" id="clearBtn" type="button">清空</button>
+            </div>
+            <textarea id="text" spellcheck="false" autocomplete="off" placeholder="粘贴要计算哈希的文本"></textarea>
+          </div>
+          <div class="stat-row" id="textStats"></div>
+        </div>
+
+        <div class="hash-card">
+          <div class="hash-card__bar">
+            <span>哈希值</span>
+            <span class="spacer"></span>
+            <button class="mini-btn" id="copyAllBtn" type="button">复制全部</button>
+          </div>
+          <div id="textHashes"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------------- 文件 ---------------- -->
+    <section id="filePane" class="hidden">
+      <div class="dropzone dropzone--compact" id="dropzone" tabindex="0" role="button" aria-label="选择文件">
+        <div class="dropzone__icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v4a2 2 0 002 2h12a2 2 0 002-2v-4"/><path d="M12 3v13"/><path d="M7 8l5-5 5 5"/></svg>
+        </div>
+        <div class="dropzone__title">拖入文件，或点击选择</div>
+        <div class="dropzone__hint">可以多选；文件不会被上传，也不会被修改</div>
+      </div>
+      <input type="file" id="fileInput" multiple hidden>
+
+      <div class="stat-row" style="align-items:center; gap:14px;">
+        <label class="chk">
+          <input type="checkbox" id="withSha1">
+          <span>同时计算 SHA-1（多一份 CPU，结果多一列）</span>
+        </label>
+      </div>
+
+      <div id="fileList" style="margin-top:14px"></div>
+      <div class="stat-row" id="fileStats"></div>
+    </section>
+
+    <!-- ---------------- 校验 ---------------- -->
+    <div class="panel verify">
+      <div class="verify__field">
+        <span class="verify__rule">校验值</span>
+        <input id="expect" spellcheck="false" autocomplete="off" placeholder="粘贴官方给的 MD5 / SHA-256，整行也可以">
+        <button class="mini-btn" id="expectClear" type="button">清空</button>
+      </div>
+      <div id="verifyOut"></div>
+    </div>
+
+    <div class="prose" style="padding: 40px 0 56px;">
+      <h2>MD5 已经不安全了，但校验还在用</h2>
+      <p>
+        先说清楚边界：<strong>MD5 和 SHA-1 都不能用于安全场景</strong>。两者都已被构造出碰撞，
+        攻击者可以让两个不同的文件拥有同一个 MD5 —— 所以下载站给的 MD5 不能用来证明文件"没被人动过手脚"。
+      </p>
+      <p>
+        但它们仍然是好用的<strong>完整性校验</strong>工具：传输中断、磁盘坏块、下载被截断，
+        都会让哈希值完全不同。这类"意外损坏"不是攻击者制造的，MD5 完全够用，而且算得最快。
+        如果要做防篡改校验，用 SHA-256。
+      </p>
+
+      <h2>为什么几 GB 的文件也能算</h2>
+      <p>
+        浏览器的 <code>crypto.subtle.digest</code> 只有"一次性"接口：要把整个文件先读进内存才能开始算。
+        一个 4GB 的镜像在手机上是绝对读不进来的。
+      </p>
+      <p>
+        所以这里 MD5 / SHA-1 / SHA-256 都是自己实现的<strong>增量算法</strong>：每次读 1MB，
+        喂给哈希器，然后丢掉这块数据。内存占用是恒定的几十 KB，文件多大都一样。
+        你可以打开任务管理器看内存曲线 —— 它是平的。
+      </p>
+      <div class="note">
+        <strong>SHA-512 为什么只给文本：</strong>
+        SHA-512 交给浏览器原生实现（更快），而原生接口不支持边读边算，
+        所以它只能处理已经完整读进内存的内容。文件那一栏因此只提供 MD5 / SHA-1 / SHA-256。
+      </div>
+
+      <h2>哈希不能被"反推"回原文</h2>
+      <p>
+        哈希是单向的：从值推回原文在计算上不可行。但要注意 —— 这不等于"安全"。
+        如果原文是常见密码（比如 <code>123456</code>），它的 MD5 早就被收录进彩虹表了，
+        搜一下就能查到原文。所以不要用"把密码哈希一下"当作保护手段。
+      </p>
+
+      <h2>常见问题</h2>
+      <div class="faq">
+        <details>
+          <summary>同一个文件算两次结果不一样？</summary>
+          <div class="faq__body"><p>那说明两次读到的字节不同。常见原因是文件正在被写入（下载还没完成、程序还在保存），或者读取时磁盘出错。等文件写完再算一次。</p></div>
+        </details>
+        <details>
+          <summary>校验值里的空格和文件名要一起粘吗</summary>
+          <div class="faq__body"><p>不用。校验值输入框会自动从整行里挑出 32–128 位的十六进制串，所以 <code>d41d8cd9…  file.zip</code> 这种格式整行粘贴也能识别，大小写也不敏感。</p></div>
+        </details>
+        <details>
+          <summary>算大文件的时候页面会卡住吗</summary>
+          <div class="faq__body"><p>每读完 1MB 就让出一次主线程，所以进度会实时更新，页面也还能点。但哈希本身是纯计算，速度取决于 CPU —— 一般 50–150MB/s，1GB 的文件大约十几秒。</p></div>
+        </details>
+        <details>
+          <summary>为什么没有 SHA-384 / BLAKE3</summary>
+          <div class="faq__body"><p>SHA-384 用得比 SHA-512 少得多，暂时没加。BLAKE3 浏览器没有原生支持，自己实现要几千行，和"零依赖、首屏快"冲突。真要算它们，命令行一条 <code>openssl dgst</code> 更合适。</p></div>
+        </details>
+        <details>
+          <summary>上传的文件会被保存吗</summary>
+          <div class="faq__body"><p>没有上传这一步。文件是通过浏览器的 File API 本地读取的，开发者工具的 Network 面板里看不到任何文件数据发出。</p></div>
+        </details>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer__inner">
+    <div>
+      <div class="logo" style="margin-bottom:8px">
+        <span class="logo__mark">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor" stroke="none"/><path d="M21 15l-5-5L5 21"/></svg>
+        </span>
+        PixKit
+      </div>
+      <div>所有处理在你的浏览器本地完成。</div>
+    </div>
+    <div class="footer__links">
+      <a href="/">全部工具</a>
+      <a href="/tools/exif/">EXIF 清除</a>
+      <a href="/privacy/">隐私政策</a>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="/assets/js/hash.js"></script>
+
+<script type="module" src="/assets/js/pwa.js"></script>
+<script type="module" src="/assets/js/analytics.js"></script>
+</body>
+</html>

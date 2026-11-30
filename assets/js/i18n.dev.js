@@ -139,4 +139,96 @@ export const DEV = {
   "密码生成器": "Password generator",
   "批量加水印、图片拼图、批量去 EXIF 正在开发中 —— 有想加的可以直接提。":
     "Batch watermarking, stitching and bulk EXIF removal are in the works — tell us what else you need.",
+  /* ============================================================
+     文件与文本哈希
+     ============================================================ */
+  "文件与文本哈希 — MD5 / SHA-1 / SHA-256 在线计算 | PixKit":
+    "File & Text Hashes — MD5, SHA-1, SHA-256, computed locally | PixKit",
+  "在线计算 MD5、SHA-1、SHA-256、SHA-512 哈希值。支持拖入任意大小的文件（边读边算，不占内存）、多文件批量、粘贴官方校验值自动比对。文件和文本都在浏览器本地处理，不上传。":
+    "Compute MD5, SHA-1, SHA-256 and SHA-512 hashes. Drop files of any size (hashed as they are read, no memory spike), hash several at once, and paste the published checksum to compare. Everything runs in your browser; nothing is uploaded.",
+  "文件与文本哈希 — MD5 / SHA-1 / SHA-256": "File & Text Hashes — MD5, SHA-1, SHA-256",
+  "边读边算，几 GB 的文件也能算；支持粘贴校验值自动比对，全程不联网。":
+    "Hashed while being read, so multi-gigabyte files work; paste a checksum to compare. No network involved.",
+  "文件与文本哈希": "File & text hashes",
+  "MD5 / SHA-1 / SHA-256 / SHA-512，大文件边读边算不吃内存，粘上校验值直接比对。":
+    "MD5, SHA-1, SHA-256 and SHA-512. Large files are hashed as they are read, and a pasted checksum is compared for you.",
+  "MD5 / SHA-1 / SHA-256 / SHA-512，大文件边读边算不吃内存，粘上校验值直接比对。":
+    "MD5, SHA-1, SHA-256 and SHA-512. Large files are hashed as they are read, and a pasted checksum is compared for you.",
+  "/ 文件与文本哈希": "/ File & text hashes",
+  "计算 MD5、SHA-1、SHA-256、SHA-512。文件是边读边算的，几 GB 的镜像也不会把内存吃满；粘上官方给的校验值可以直接比对。":
+    "Compute MD5, SHA-1, SHA-256 and SHA-512. Files are hashed as they are read, so a multi-gigabyte image never fills memory — and a pasted checksum can be compared directly.",
+  "本地处理：文件一个字节都不会发出去。哈希只读取内容，不改动原文件。":
+    "Local only: not a single byte leaves the machine. Hashing reads the content and never touches the original file.",
+  "文本": "Text",
+  "文件": "File",
+  "文件数": "Files",
+  "哈希值": "Hashes",
+  "复制全部": "Copy all",
+  "拖入文件，或点击选择": "Drop files here, or click to pick",
+  "可以多选；文件不会被上传，也不会被修改": "Several at once is fine. Nothing is uploaded, nothing is modified.",
+  "同时计算 SHA-1（多一份 CPU，结果多一列）": "Also compute SHA-1 (extra CPU, one more column)",
+  "校验值": "Checksum",
+  "这里没找到 32–128 位的十六进制串，检查一下粘的内容":
+    "No 32–128 character hex string in there — check what you pasted",
+  "粘贴要计算哈希的文本": "Paste the text you want to hash",
+  "粘贴官方给的 MD5 / SHA-256，整行也可以": "Paste the published MD5 / SHA-256 — a whole line works too",
+  "选择文件": "Choose files",
+  "计算中…": "Computing…",
+  "计算中 {p}%": "Computing {p}%",
+  "当前浏览器不支持 SHA-512": "This browser doesn't support SHA-512",
+  "移除": "Remove",
+  "已完成": "Done",
+  "总大小": "Total size",
+  "已复制全部 {n} 项": "Copied all {n} values",
+  "读取失败：{msg}": "Read failed: {msg}",
+  "还没有可比的哈希值": "Nothing to compare against yet",
+  "✗ 和已算出的 {n} 个值都不一致 —— 文件可能损坏，或者这个校验值不是它的":
+    "✗ Matches none of the {n} computed values — the file may be damaged, or this checksum belongs to something else",
+  "✓ 与 {name} 的 {alg} 一致": "✓ Matches the {alg} of {name}",
+  "✓ 与这段文本的 {alg} 一致": "✓ Matches the {alg} of this text",
+
+  /* 正文 */
+  "MD5 已经不安全了，但校验还在用": "MD5 is broken, yet still used for checksums",
+  "先说清楚边界：": "First, the boundary: ",
+  "MD5 和 SHA-1 都不能用于安全场景": "neither MD5 nor SHA-1 is safe for security",
+  "。两者都已被构造出碰撞， 攻击者可以让两个不同的文件拥有同一个 MD5 —— 所以下载站给的 MD5 不能用来证明文件\"没被人动过手脚\"。":
+    ". Collisions have been constructed for both: an attacker can give two different files the same hash. A published MD5 therefore cannot prove a file wasn't tampered with.",
+  "但它们仍然是好用的": "They are still useful for ",
+  "完整性校验": "integrity checks",
+  "工具：传输中断、磁盘坏块、下载被截断， 都会让哈希值完全不同。这类\"意外损坏\"不是攻击者制造的，MD5 完全够用，而且算得最快。 如果要做防篡改校验，用 SHA-256。":
+    ": an interrupted transfer, a bad disk sector or a truncated download changes the hash completely. That is accidental damage, not an attacker, so MD5 is fine — and the fastest option. For tamper detection, use SHA-256.",
+  "为什么几 GB 的文件也能算": "Why a multi-gigabyte file still works",
+  "浏览器的": "The browser's ",
+  "只有\"一次性\"接口：要把整个文件先读进内存才能开始算。 一个 4GB 的镜像在手机上是绝对读不进来的。":
+    " is one-shot only: the whole file must be in memory before hashing starts. A 4GB image simply will not fit on a phone.",
+  "所以这里 MD5 / SHA-1 / SHA-256 都是自己实现的": "So MD5 / SHA-1 / SHA-256 here are hand-written ",
+  "增量算法": "incremental implementations",
+  "：每次读 1MB， 喂给哈希器，然后丢掉这块数据。内存占用是恒定的几十 KB，文件多大都一样。 你可以打开任务管理器看内存曲线 —— 它是平的。":
+    ": read 1MB, feed it to the hasher, drop it. Memory stays at a few dozen KB no matter the file size. Watch the memory graph in your task manager — it is flat.",
+  "SHA-512 为什么只给文本：": "Why SHA-512 is text-only: ",
+  "SHA-512 交给浏览器原生实现（更快），而原生接口不支持边读边算， 所以它只能处理已经完整读进内存的内容。文件那一栏因此只提供 MD5 / SHA-1 / SHA-256。":
+    "SHA-512 is delegated to the browser's native implementation, which is faster but cannot stream. It only handles content already in memory, so the file side offers MD5 / SHA-1 / SHA-256.",
+  "哈希不能被\"反推\"回原文": "A hash cannot be reversed",
+  "哈希是单向的：从值推回原文在计算上不可行。但要注意 —— 这不等于\"安全\"。 如果原文是常见密码（比如":
+    "Hashing is one-way: recovering the input from the value is not feasible. But that does not make it secure. If the input is a common password such as ",
+  "），它的 MD5 早就被收录进彩虹表了， 搜一下就能查到原文。所以不要用\"把密码哈希一下\"当作保护手段。":
+    ", its MD5 sits in every rainbow table and a search hands back the plaintext. Never treat hashing a password as protection.",
+  "同一个文件算两次结果不一样？": "Why does the same file hash differently twice?",
+  "那说明两次读到的字节不同。常见原因是文件正在被写入（下载还没完成、程序还在保存），或者读取时磁盘出错。等文件写完再算一次。":
+    "Because the bytes differed between reads. Usually the file was still being written (a download in progress, an app saving), or the disk returned an error. Let it finish, then hash again.",
+  "校验值里的空格和文件名要一起粘吗": "Do I paste the filename too?",
+  "不用。校验值输入框会自动从整行里挑出 32–128 位的十六进制串，所以":
+    "No. The field extracts the 32–128 character hex string from the line, so ",
+  "这种格式整行粘贴也能识别，大小写也不敏感。": " pasted whole is understood, and case does not matter.",
+  "算大文件的时候页面会卡住吗": "Does the page freeze on large files?",
+  "每读完 1MB 就让出一次主线程，所以进度会实时更新，页面也还能点。但哈希本身是纯计算，速度取决于 CPU —— 一般 50–150MB/s，1GB 的文件大约十几秒。":
+    "It yields after every 1MB, so progress keeps updating and the page stays clickable. Hashing itself is pure computation at roughly 50–150MB/s — about ten seconds for 1GB.",
+  "为什么没有 SHA-384 / BLAKE3": "Why no SHA-384 or BLAKE3?",
+  "SHA-384 用得比 SHA-512 少得多，暂时没加。BLAKE3 浏览器没有原生支持，自己实现要几千行，和\"零依赖、首屏快\"冲突。真要算它们，命令行一条":
+    "SHA-384 is far rarer than SHA-512 and is not included yet. BLAKE3 has no native browser support and would take thousands of lines, which conflicts with zero dependencies. For either, a single ",
+  "更合适。": " on the command line is the better tool.",
+  "上传的文件会被保存吗": "Are uploaded files stored?",
+  "没有上传这一步。文件是通过浏览器的 File API 本地读取的，开发者工具的 Network 面板里看不到任何文件数据发出。":
+    "There is no upload step. Files are read locally through the browser's File API; the Network panel shows no file data leaving.",
+  "EXIF 清除": "Strip EXIF",
 };

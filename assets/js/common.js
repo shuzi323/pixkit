@@ -301,10 +301,12 @@ export async function canEncode(mime) {
 
 const IMAGE_RE = /\.(jpe?g|png|webp|gif|bmp|avif|heic|heif)$/i;
 
-function pickFiles(list, multiple) {
-  const files = [...(list || [])].filter(
-    f => f && (f.type.startsWith('image/') || IMAGE_RE.test(f.name || ''))
-  );
+function pickFiles(list, multiple, accept) {
+  const all = [...(list || [])].filter(Boolean);
+  // 图片工具会把 .txt 拖进来，得挡掉；哈希、压缩包这类工具则要"什么都收"
+  const files = accept === 'any'
+    ? all
+    : all.filter(f => f.type.startsWith('image/') || IMAGE_RE.test(f.name || ''));
   return multiple ? files : files.slice(0, 1);
 }
 
@@ -314,15 +316,16 @@ function pickFiles(list, multiple) {
  * @param {HTMLInputElement} opts.input
  * @param {(files: File[]) => void} opts.onFiles  永远是数组，单选页面取 [0]
  * @param {boolean} [opts.multiple]
+ * @param {'image'|'any'} [opts.accept]  默认只收图片；哈希这类工具传 'any'
  */
-export function bindFilePicker({ zone, input, onFiles, multiple = false }) {
+export function bindFilePicker({ zone, input, onFiles, multiple = false, accept = 'image' }) {
   zone.addEventListener('click', () => input.click());
   zone.addEventListener('keydown', e => {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); }
   });
 
   input.addEventListener('change', () => {
-    const files = pickFiles(input.files, multiple);
+    const files = pickFiles(input.files, multiple, accept);
     if (files.length) onFiles(files);
   });
 
@@ -343,7 +346,7 @@ export function bindFilePicker({ zone, input, onFiles, multiple = false }) {
     e.preventDefault();
     depth = 0;
     zone.classList.remove('is-over');
-    const files = pickFiles(e.dataTransfer?.files, multiple);
+    const files = pickFiles(e.dataTransfer?.files, multiple, accept);
     if (files.length) onFiles(files);
   });
 
@@ -352,7 +355,7 @@ export function bindFilePicker({ zone, input, onFiles, multiple = false }) {
   window.addEventListener('drop', e => {
     e.preventDefault();
     if (zone.contains(e.target)) return;  // 框内的交给上面处理，别吃两次
-    const files = pickFiles(e.dataTransfer?.files, multiple);
+    const files = pickFiles(e.dataTransfer?.files, multiple, accept);
     if (files.length) onFiles(files);
   });
 

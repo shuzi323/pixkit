@@ -10,7 +10,7 @@ const PAGES = [
   '/', '/tools/compress/', '/tools/idphoto/', '/tools/convert/',
   '/tools/resize/', '/tools/pdf/', '/tools/base64/', '/tools/picker/',
   '/tools/exif/', '/tools/b64img/', '/tools/timestamp/', '/tools/json/',
-  '/tools/password/', '/tools/diff/', '/tools/encode/', '/privacy/',
+  '/tools/password/', '/tools/diff/', '/tools/encode/', '/tools/hash/', '/privacy/',
 ];
 
 const browser = await puppeteer.launch(LAUNCH);
