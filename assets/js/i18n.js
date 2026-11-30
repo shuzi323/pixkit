@@ -8,9 +8,12 @@
  *
  * 这样 HTML 保持中文单一源，新增文案忘了翻译最多是「显示中文」，
  * 不会出现标记错位导致的半中半英。
+ *
+ * 词典按需加载：六本词典 gzip 合计约 66KB，中文访客完全用不到。
+ * 所以这里没有静态 import，只在 lang === 'en' 时动态拉一次。
+ * 代价是英文首访多一个请求瀑布（HTML → i18n.js → 词典），
+ * 换来中文访客首屏少下载 66KB —— 中文是主要受众，这笔账划算。
  */
-
-import { EN, RULES } from './i18n.en.js';
 
 const KEY = 'pixkit.lang';
 const CJK = /[\u4e00-\u9fa5]/;
@@ -25,6 +28,17 @@ const PUNCT_MAP = {
   '（': '(', '）': ')', '「': '"', '」': '"', '『': "'", '』': "'",
   '“': '"', '”': '"', '‘': "'", '’': "'", '…': '…', '—': '—', '-': '-',
 };
+
+let EN = null;      // 英文词典，只有需要英文时才会被填上
+let RULES = null;   // 带数字文案的正则规则，跟词典一起加载
+
+/** 拉词典。重复调用只会真正请求一次。 */
+async function loadDict() {
+  if (EN) return;
+  const mod = await import('./i18n.en.js');
+  EN = mod.EN;
+  RULES = mod.RULES;
+}
 
 let lang = detectLang();
 
@@ -53,6 +67,7 @@ export function detectLang() {
 /* ---------------- 翻译 ---------------- */
 
 function lookup(key) {
+  if (!EN) return null;          // 词典还没到：一律按"查不到"处理，别当场翻车
   const hit = EN[key];
   if (hit != null) return hit;
   if (PUNCT.test(key)) return [...key].map(c => PUNCT_MAP[c] ?? c).join('');
@@ -141,7 +156,7 @@ function applyHead() {
     };
   }
 
-  const pick = (s) => (s == null ? null : lang === 'zh' ? s : (EN[s] ?? s));
+  const pick = (s) => (s == null ? null : lang === 'zh' ? s : (EN?.[s] ?? s));
   document.title = pick(headOrig.title);
 
   const setMeta = (sel, val) => {
@@ -184,7 +199,6 @@ function mountSwitcher() {
     const btn = e.target.closest('button');
     if (btn && btn.dataset.lang !== lang) setLang(btn.dataset.lang);
   });
-
   host.appendChild(el);
 }
 
@@ -209,8 +223,20 @@ export function t(text, vars) {
   return out;
 }
 
-export function setLang(next) {
+export async function setLang(next) {
   if (next !== 'zh' && next !== 'en') return;
+
+  // 先拿到词典再切，否则工具页会在 langchange 时渲染出一版中文，
+  // 等词典到了又翻一遍 —— 用户看到的是"点了英文没反应，然后突然变了"。
+  if (next === 'en' && !EN) {
+    try {
+      await loadDict();
+    } catch {
+      // 离线且词典没被缓存过：保持当前语言。切过去只会得到半中半英的界面。
+      return;
+    }
+  }
+
   lang = next;
 
   try { localStorage.setItem(KEY, next); } catch { /* 隐私模式下写不进去，忽略 */ }
@@ -251,6 +277,20 @@ function init() {
 
   // 供测试用：看还有哪些中文没翻
   window.__i18n = { get lang() { return lang; }, setLang, apply, missing };
+}
+
+/* ---------------- 启动 ---------------- */
+
+// 英文用户要等词典到位再翻译，否则首屏会先闪一下中文再变英文。
+// 这是模块顶层 await：依赖 i18n.js 的页面脚本会一起等，
+// 所以工具页初始化时拿到的已经是译文，不会出现半中半英。
+if (lang === 'en') {
+  try {
+    await loadDict();
+  } catch {
+    // 词典拉不到（离线且从没缓存过）：先按中文渲染，用户点 EN 会重试一次
+    lang = 'zh';
+  }
 }
 
 init();

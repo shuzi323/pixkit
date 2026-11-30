@@ -136,11 +136,22 @@ const jsFiles = readdirSync(jsDir).filter(n => n.endsWith('.js'));
 let plainImports = 0;
 for (const n of jsFiles) {
   const code = readFileSync(join(jsDir, n), 'utf8');
-  for (const im of code.matchAll(/from\s+['"](\.[^'"]+)['"]/g)) {
+  // 静态 import 和 import() 都要带版本号，漏掉后者会让动态加载的词典永远吃旧缓存
+  for (const im of code.matchAll(/(?:from\s*|import\s*\(\s*)['"](\.[^'"]+)['"]/g)) {
     if (!im[1].includes('?v=')) { plainImports++; console.log(`     ${n}: ${im[1]}`); }
   }
 }
-ok(plainImports === 0, '模块间的相对 import 都带版本号');
+ok(plainImports === 0, '模块间的相对 import 都带版本号（含动态 import）');
+
+/* ---------- 4.1 英文词典按需加载 ---------- */
+console.log('\n[词典] 英文词典不该跟着中文访客下载');
+const i18nCode = readFileSync(join(jsDir, 'i18n.js'), 'utf8');
+ok(!/from\s*['"]\.\/i18n\.en\.js/.test(i18nCode), 'i18n.js 没有静态 import 英文词典');
+const dyn = i18nCode.match(/import\s*\(\s*['"](\.\/i18n\.en\.js[^'"]*)['"]/);
+ok(!!dyn, '词典改成 import() 动态加载');
+ok(dyn && dyn[1].includes('?v='), '动态导入的词典也带版本号');
+ok(/^if \(lang === 'en'\)[\s\S]*?await loadDict\(\)/m.test(i18nCode), '英文首屏用顶层 await 等词典到位');
+ok(new Set(jsFiles.filter(n => /^i18n\./.test(n))).size >= 6, `词典仍按主题拆分（${jsFiles.filter(n => /^i18n\./.test(n)).length} 个文件）`);
 
 /* ---------- 5. sw.js ---------- */
 console.log('\n[Service Worker]');
@@ -152,6 +163,7 @@ const shellAssets = [...shell.matchAll(/['"](\/assets\/[^'"]+)['"]/g)].map(x => 
 const versioned = shellAssets.filter(u => /\/(css|js)\//.test(u));
 const plainShell = versioned.filter(u => !u.includes('?v='));
 ok(versioned.length > 0 && plainShell.length === 0, `预缓存里的 css/js 全部带版本号（${versioned.length} 项）`);
+ok(!/i18n\.(en|tools|text|presets|dev|pages)\.js/.test(shell), 'SHELL 预缓存不含英文词典（否则装一次就把 66KB 全下了）');
 
 /* ---------- 6. _headers ---------- */
 console.log('\n[缓存策略]');

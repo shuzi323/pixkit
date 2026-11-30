@@ -30,7 +30,7 @@
 - **手写 ZIP 打包**：`assets/js/common.js` 里 100 行实现的 store 模式 ZIP，不引入 JSZip
 - **手写 PDF 生成**：`assets/js/pdf.js` 直接拼 PDF 对象表和 xref，JPEG 用 `/DCTDecode` 原样内嵌，不引入 jsPDF（省 350KB）
 - **架构即隐私**：服务器上没有接收图片的接口，用户想验证也验证不出东西来
-- **中英双语**：中文是唯一源码，英文运行时替换，切换不刷新、选择会记住
+- **中英双语**：中文是唯一源码，英文运行时替换，切换不刷新、选择会记住；英文词典按需加载，中文访客不为它付 66KB
 - **能装到桌面、断网可用**：manifest + Service Worker，装上之后连网络都不需要
 - **文本工具无依赖**：JSON / 时间戳 / Base64 解码全部手写，连格式化库都没引
 - **不限于图片**：密码生成、文本对比同样在本地算 —— 判断标准不是「是不是图片」，而是「这东西该不该传给别人看」
@@ -98,7 +98,7 @@ scripts/
 └── presets.mjs                    长尾预设页的定义与派生（改这里，不要改 dist）
 
 tests/
-├── build.mjs                      纯 Node：部署产物检查（35 项，秒级）
+├── build.mjs                      纯 Node：部署产物检查（41 项，秒级）
 ├── e2e-drop.mjs                   拖拽 / 粘贴的统一行为（自己起服务器）
 ├── e2e-pdf.mjs                    图片转 PDF（含 xref 偏移量与 JPEG 完整性校验）
 ├── e2e-presets.mjs                预设页：参数是否真套用、SEO 要素、英文漏译
@@ -130,6 +130,8 @@ tests/
 
 动态插入的内容（结果列表、toast）由 `MutationObserver` 兜底；带数字的文案（`共 3 张`、`已消除 12%`）用 `i18n.en.js` 里的 `RULES` 正则处理。
 
+**`setLang` 是 async 的。** 首次切到英文时它要先 `await` 词典到位，别假设调用完下一行就已经是英文。`setLang` 内部已经处理了「词典拉不到」的情况（保持原语言，不切出半中半英的界面）。
+
 **在 JS 里用 `t()` 渲染的内容要自己重渲染。** 因为 `t()` 输出的是「当前语言」的结果，不归 WeakMap 管，切换语言时不会自动变。监听 `pixkit:langchange` 重新渲染即可，参考 `compress.js` 里的 `updateSummary()`。
 
 ### 新增或修改文案
@@ -148,9 +150,21 @@ npm run test:i18n
 
 英文是运行时替换的，爬虫拿到的 HTML 仍是中文。对中文站没影响，但如果要做英文 SEO，需要给英文独立路径（`/en/tools/compress/`）静态输出，或者用 Cloudflare 的 Transform Rules 按 `Accept-Language` 做边缘改写。现在没做，因为英文流量还没到需要它的量级。
 
-### 已知限制：词典随每个页面加载
+### 英文词典按需加载
 
-五个词典文件（`i18n.en.js` / `i18n.tools.js` / `i18n.text.js` / `i18n.presets.js` / `i18n.dev.js`）合计约 53KB（gzip），由 `i18n.js` 静态 import —— 中文访客也要下载。换来的是零闪烁：语言在首屏渲染前就定了，不会先闪一下中文再变英文。如果以后英文流量很低、又在意首屏，可以改成 `lang === 'en'` 时动态 `import()`，代价是英文访客会看到一瞬中文。**词条只会越加越多，这条迟早要做。**
+六个词典文件（`i18n.en.js` / `i18n.tools.js` / `i18n.text.js` / `i18n.presets.js` / `i18n.dev.js` / `i18n.pages.js`）gzip 合计约 66KB。中文访客一个词条都用不到，所以 `i18n.js` **没有**静态 import，只在 `lang === 'en'` 时 `import()` 一次。
+
+具体做法：
+
+- 语言判定之后，如果结果是英文，就 `await loadDict()` —— 这是**模块顶层 await**。依赖 `i18n.js` 的页面脚本会一起等，所以工具页初始化时拿到的已经是译文，不会出现「页面渲染中文、200ms 后突然变英文」的抖动。
+- 切换语言时同理：先 `await loadDict()` 再改 `lang`、再派发 `langchange`。顺序反了的话，各工具页会先渲染一版中文。
+- Service Worker 的预缓存列表里**没有**这些词典。它们走 `stale-while-revalidate`，第一次真正用到时进缓存。否则「装一次 PWA」就等于把 66KB 全下了，白改。
+- 构建期的资源指纹会同时改写静态 `import` 和 `import()`，否则动态加载的词典会一直命中旧缓存（这条有两个断言盯着）。
+
+代价，如实记一下：英文访客首次访问会多一个请求瀑布（HTML → `i18n.js` → 词典），实测在模拟 3G（400kbps / 400ms RTT）下，DOM 就绪后约 600ms 才完成翻译；4G 下约 240ms。这段时间页面显示的是中文原文。
+
+考虑过用 `<html class="i18n-pending">` + `visibility: hidden` 把它藏掉，最后没做：空白页比中文原文更像"坏了"，而且一旦 `i18n.js` 没加载成功，页面会永远空白。中文是主要受众 —— 他们现在既不额外下载、也不闪烁，这个交换是划算的。
+
 
 
 ## 长尾预设页
@@ -563,11 +577,12 @@ Vercel、Netlify 也都能拖 `dist` 上去，配置方式类似。国内访问�
 
 ```bash
 npm install                    # 只装 puppeteer-core，用于端到端测试
-npm test                       # 跑全部测试（334 项）
+npm test                       # 跑全部测试（357 项）
 npm run test:build             # 只测部署产物：白名单 / 资源指纹 / 结构化数据（纯 Node，秒级）
 npm run test:compress          # 只测压缩
 npm run test:idphoto           # 只测证件照
 npm run test:i18n              # 只测中英切换，含全站漏译扫描
+npm run test:i18n-lazy         # 只测词典按需加载（中文模式不该请求词典）
 npm run test:text              # 只测 JSON / 时间戳 / Base64 解码
 npm run test:pwa               # 只测离线能力（自己起服务器，测完关掉）
 npm run test:devtext           # 只测密码生成器与文本对比

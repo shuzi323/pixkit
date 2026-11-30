@@ -132,10 +132,16 @@ function versionHtml(html) {
 
 /** 模块之间的相对 import 也要带版本号，否则入口更新了、依赖还是旧的 */
 function versionImports(js) {
-  return js.replace(
-    /(\bfrom\s*['"])(\.{1,2}\/[^'"?]+\.js)(['"])/g,
-    (_, a, spec, b) => `${a}${spec}?v=${V}${b}`
-  );
+  return js
+    .replace(
+      /(\bfrom\s*['"])(\.{1,2}\/[^'"?]+\.js)(['"])/g,
+      (_, a, spec, b) => `${a}${spec}?v=${V}${b}`
+    )
+    // 词典是 import() 动态拉的，同一条规则也要照顾到，否则词典会一直命中旧缓存
+    .replace(
+      /(\bimport\s*\(\s*['"])(\.{1,2}\/[^'"?]+\.js)(['"])/g,
+      (_, a, spec, b) => `${a}${spec}?v=${V}${b}`
+    );
 }
 
 /** sw.js：预缓存列表带上版本号，缓存版本号也跟着走 —— 每次发布自动换一代缓存 */

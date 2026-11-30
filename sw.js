@@ -16,18 +16,14 @@ const VERSION = 'v1';
 const STATIC_CACHE = `pixkit-static-${VERSION}`;
 const PAGE_CACHE = `pixkit-pages-${VERSION}`;
 
-/* 首屏必需资源。首次安装时主动拉一遍，这样"装完就断网"也能打开首页 */
+/* 首屏必需资源。首次安装时主动拉一遍，这样"装完就断网"也能打开首页。
+   注意：英文词典不在这里 —— 它是按需加载的，中文访客不该为它付 66KB。
+   词典请求走下面的 stale-while-revalidate，第一次真正用到时就进缓存了。 */
 const SHELL = [
   '/assets/css/style.css',
   '/assets/icons/icon-192.png',
   '/assets/js/common.js',
   '/assets/js/i18n.js',
-  '/assets/js/i18n.en.js',
-  '/assets/js/i18n.tools.js',
-  '/assets/js/i18n.text.js',
-  '/assets/js/i18n.presets.js',
-  '/assets/js/i18n.dev.js',
-  '/assets/js/i18n.pages.js',
 ];
 
 /* 页面导航最多等这么久，超过就用缓存 —— 弱网下不至于白屏 */
