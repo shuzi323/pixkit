@@ -50,8 +50,8 @@ export const DEV = {
   "另外做了拒绝采样：如果直接把随机整数对字符集长度取模，靠前的字符出现概率会略高。 概率差异很小，但既然目标是密码，就不该有偏差。":
     "There's also rejection sampling. Taking a random integer modulo the alphabet size would make the first few characters marginally more likely; the bias is tiny, but this is a password, so it shouldn't exist at all.",
   "熵值怎么算，破解时间怎么估": "How entropy and crack time are estimated",
-  "熵 = 长度 × log₂(字符集大小)。选齐四类字符（大小写 + 数字 + 符号，共 94 个）时， 每增加一个字符，熵增加约 6.55 比特。":
-    "Entropy = length × log₂(alphabet size). With all four sets enabled (94 characters in total), every extra character adds roughly 6.55 bits.",
+  "熵 = 长度 × log₂(字符集大小)。默认三类（大小写 + 数字，共 62 个）时， 每增加一个字符，熵增加约 5.95 比特；选齐四类（再加符号，共 94 个）则约 6.55 比特。 默认的 20 位已经到 119 比特。":
+    "Entropy = length × log₂(alphabet size). With the default three sets (62 characters) each extra character adds about 5.95 bits; turning symbols on as well (94 characters) makes it 6.55. The default length of 20 already reaches 119 bits.",
   "破解时间按\"离线暴力破解、每秒 100 亿次\"估算，这是消费级显卡跑哈希的乐观量级。 注意这是":
     "Crack time assumes offline brute force at 10 billion guesses per second — an optimistic figure for a consumer GPU. Note this is the",
   "平均": "average",
@@ -75,10 +75,10 @@ export const DEV = {
   "密码多长才够": "How long is long enough?",
   "随机密码 16 位、四类字符齐备时熵约 104 比特，已经远超任何实际攻击能力。日常账号 16 位足够，重要账号（邮箱、银行、密码管理器主密码）建议 20 位以上。":
     "A random 16-character password with all four sets carries about 104 bits — far beyond any practical attack. Sixteen is plenty for everyday accounts; email, banking and a master password deserve twenty or more.",
-  "符号会不会导致某些网站不认": "Will symbols break some sites?",
-  "有些老旧系统的表单会过滤特殊字符，或者把": "Some legacy forms strip special characters, or treat",
-  "当成 HTML 处理。遇到注册失败就取消「符号」再生成一次，纯字母数字的 24 位密码强度同样充足。":
-    " as HTML. If signup fails, uncheck symbols and generate again — a 24-character alphanumeric password is just as strong.",
+  "为什么默认不带符号": "Why symbols are off by default",
+  "不少老旧系统会过滤特殊字符，或者把": "Plenty of legacy systems strip special characters, or treat",
+  "当成 HTML 处理，注册时直接报错。所以默认只开大小写和数字。需要更强时勾上「符号」—— 不过 20 位纯字母数字已有 119 比特熵，真实场景里并不缺这一点。":
+    " as HTML and reject the signup outright. That is why only letters and digits start enabled. Turn symbols on if you want them — though twenty alphanumeric characters already carry 119 bits, which is not the part you are short of.",
 
   /* ---------- 文本对比 ---------- */
   "/ 文本对比": "/ Text diff",

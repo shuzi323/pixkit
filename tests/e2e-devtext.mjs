@@ -36,6 +36,14 @@ try {
   check(pws.every(p => p.length === 20), `默认长度 20（实际 ${pws[0]?.length}）`);
   check(new Set(pws).size === 3, '三个密码互不相同');
 
+  // 默认不带符号：不少老旧系统的表单会过滤特殊字符，注册时直接失败
+  const defaults = await page.evaluate(() => ({
+    lower: document.getElementById('lower').checked,
+    symbol: document.getElementById('symbol').checked,
+  }));
+  check(defaults.lower && !defaults.symbol, '默认勾选字母数字、不勾符号');
+  check(pws.every(p => /^[A-Za-z0-9]+$/.test(p)), '默认生成的密码只含字母和数字');
+
   log('\n[密码] 改长度');
   await page.$eval('#len', el => {
     el.value = '32';

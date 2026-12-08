@@ -73,7 +73,7 @@
             <label class="chk"><input type="checkbox" id="lower" checked> <span>小写 a-z</span></label>
             <label class="chk"><input type="checkbox" id="upper" checked> <span>大写 A-Z</span></label>
             <label class="chk"><input type="checkbox" id="digit" checked> <span>数字 0-9</span></label>
-            <label class="chk"><input type="checkbox" id="symbol" checked> <span>符号 !@#$</span></label>
+            <label class="chk"><input type="checkbox" id="symbol"> <span>符号 !@#$</span></label>
             <label class="chk"><input type="checkbox" id="noAmbiguous"> <span>排除易混字符 0O1lI|</span></label>
           </div>
         </div>
@@ -107,8 +107,9 @@
 
       <h2>熵值怎么算，破解时间怎么估</h2>
       <p>
-        熵 = 长度 × log₂(字符集大小)。选齐四类字符（大小写 + 数字 + 符号，共 94 个）时，
-        每增加一个字符，熵增加约 6.55 比特。
+        熵 = 长度 × log₂(字符集大小)。默认三类（大小写 + 数字，共 62 个）时，
+        每增加一个字符，熵增加约 5.95 比特；选齐四类（再加符号，共 94 个）则约 6.55 比特。
+        默认的 20 位已经到 119 比特。
       </p>
       <p>
         破解时间按"离线暴力破解、每秒 100 亿次"估算，这是消费级显卡跑哈希的乐观量级。
@@ -143,8 +144,8 @@
           <div class="faq__body"><p>随机密码 16 位、四类字符齐备时熵约 104 比特，已经远超任何实际攻击能力。日常账号 16 位足够，重要账号（邮箱、银行、密码管理器主密码）建议 20 位以上。</p></div>
         </details>
         <details>
-          <summary>符号会不会导致某些网站不认</summary>
-          <div class="faq__body"><p>有些老旧系统的表单会过滤特殊字符，或者把 <code>&lt;</code>、<code>&amp;</code> 当成 HTML 处理。遇到注册失败就取消「符号」再生成一次，纯字母数字的 24 位密码强度同样充足。</p></div>
+          <summary>为什么默认不带符号</summary>
+          <div class="faq__body"><p>不少老旧系统会过滤特殊字符，或者把 <code>&lt;</code>、<code>&amp;</code> 当成 HTML 处理，注册时直接报错。所以默认只开大小写和数字。需要更强时勾上「符号」—— 不过 20 位纯字母数字已有 119 比特熵，真实场景里并不缺这一点。</p></div>
         </details>
       </div>
     </div>
